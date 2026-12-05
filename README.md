@@ -1,0 +1,34 @@
+# AR Collections Reminder (sample)
+
+A small, self-contained example of a pattern I use in production: making sure payment reminders actually go out, on time, every time, instead of depending on someone remembering to check a report.
+
+This repo is a clean-room recreation of the architecture behind a production system I built and operate (integrated with SAP Business One and Outlook). The code here uses fictional customers and a mocked ERP/mail client — no company, customer, or employee data of any kind.
+
+### Architecture
+
+![Architecture diagram](architecture.png)
+
+overdue invoices (SAP: unpaid + past due date) -> sap_client.py matches each to its most recent invoice PDF on the shared file store -> reminder.py orchestrates the run -> mailer.py sends the reminder with the PDF attached (Outlook in production, via COM automation against the already-running instance) -> logger.py records every send and every skip, with a reason
+
+### What is production-grade here
+
+- Every skip has a reason and is logged (no email on file, no matching PDF, already paid) — nothing silently drops
+- Picks the most recent PDF when an invoice has been reprinted more than once
+- Idempotent against already-paid invoices
+- Self-tests cover the overdue/paid/no-email/no-pdf/multiple-PDF-versions cases (`tests/test_reminder.py`)
+
+### Run it
+
+```
+pip install -r requirements.txt
+python -m pytest tests/
+python demo.py
+```
+
+### Result
+
+In production, this pattern lifted collections within 30 days from roughly 51% to roughly 72% — not because the reminders got friendlier, but because they stopped depending on a person remembering to send them.
+
+### What this is not
+
+This is not the production code. It contains no real business logic specific to any employer, no customer data, and no credentials. It exists to show the pattern, for anyone evaluating how I think about building automation that has to run unattended and be trusted.
