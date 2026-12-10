@@ -4,7 +4,7 @@ Automated accounts-receivable reminders that go out on time, every time, instead
 
 ## Overview
 
-A small, self-contained example of a pattern I use in production: making sure payment reminders actually go out, on time, every time, instead of depending on someone remembering to check a report. In production, this pattern lifted collections within 30 days from roughly 51% to roughly 72% — not because the reminders got friendlier, but because they stopped depending on a person remembering to send them.
+A small, self-contained example of a pattern I use in production: making sure payment reminders actually go out, on time, every time, instead of depending on someone remembering to check a report. In production, this pattern meaningfully improved on-time collections — not because the reminders got friendlier, but because they stopped depending on a person remembering to send them.
 
 This repo is a clean-room recreation of the architecture behind a production system I built and operate (integrated with SAP Business One and Outlook). The code here uses fictional customers and a mocked ERP/mail client — no company, customer, or employee data of any kind.
 
