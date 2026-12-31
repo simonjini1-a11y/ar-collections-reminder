@@ -71,3 +71,16 @@ def test_picks_most_recent_pdf_when_multiple_match():
     run_reminder_cycle(erp, mailer, pdfs, logger, as_of=date(2026, 2, 1))
 
     assert mailer.sent[0]["attachment"] == "INV_40003_v2.pdf"
+
+
+def test_does_not_match_pdf_by_digit_substring_of_another_invoice():
+    # Invoice "0001" must not be matched to the PDF for the unrelated
+    # invoice "40001" just because "0001" happens to appear inside it.
+    inv = Invoice("0001", "Cust", "a@example.com", date(2026, 1, 1), 100.0)
+    pdf_index = {"INV_40001_AcmeLabs.pdf": True}
+    erp, mailer, logger, pdfs = make_setup([inv], pdf_index)
+
+    results = run_reminder_cycle(erp, mailer, pdfs, logger, as_of=date(2026, 2, 1))
+
+    assert results["skipped_no_pdf"] == 1
+    assert mailer.sent == []
