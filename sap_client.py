@@ -6,6 +6,7 @@ local network. Here it's an in-memory stand-in with the same shape, so the
 rest of the pipeline can be exercised and tested without a live ERP.
 """
 
+import re
 from dataclasses import dataclass
 from datetime import date
 
@@ -38,9 +39,15 @@ class MockErpClient:
         Production matches each overdue invoice to its already-generated PDF
         on a shared drive by invoice number embedded in the filename, picking
         the most recent file if more than one exists (reprints happen).
+
+        The invoice number must appear as a whole token (bounded by the
+        start/end of the name or a non-digit character) — a plain substring
+        check would let invoice "0001" match a PDF for an unrelated invoice
+        "40001" just because "0001" happens to appear inside it.
         """
+        pattern = re.compile(r"(?<!\d)" + re.escape(doc_num) + r"(?!\d)")
         candidates = sorted(
-            (name for name in pdf_index if doc_num in name),
+            (name for name in pdf_index if pattern.search(name)),
             reverse=True,
         )
         return candidates[0] if candidates else None
